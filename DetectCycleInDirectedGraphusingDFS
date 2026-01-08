@@ -1,0 +1,67 @@
+#include<iostream>
+#include<vector>
+#include<queue>
+#include<list>
+#include<stack>
+using namespace std;
+
+class Graph {
+    int V;
+    list<int> *l;
+
+public:
+    Graph(int v) {
+        this->V = v;
+        l = new list<int>[V];
+    }
+
+    void addEdge(int u, int v) {
+        l[u].push_back(v); //only directed graphs    
+    }
+
+    //Cycle`s detection in directed graph using DFS
+    bool isCycleDirDFS(int curr, vector<bool> &vis, vector<bool> &recPath) {
+        vis[curr] = true;
+        recPath[curr] = true; // add to recursion recPath
+
+        list<int> &neighbours = l[curr];  // use reference
+
+        for (int v : neighbours) {
+            if (!vis[v]) {
+                if (isCycleDirDFS(v, vis, recPath)) {
+                    return true;
+                }
+            } else if (recPath[v]) { // if already in recursion recPath
+                return true;  // cycle found
+            }
+        }
+        recPath[curr] = false; // remove from recursion recPath
+        return false;
+    }
+
+    bool isCycle() {
+        vector<bool> vis(V, false);  // FIXED: no & here
+        vector<bool> recPath(V, false); // to keep track of nodes in current recursion path
+
+        for (int i = 0; i < V; i++) {
+            if (!vis[i]) {
+                if (isCycleDirDFS(i, vis, recPath)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+};
+
+int main() {
+    Graph g(4);
+    g.addEdge(1, 0);
+    g.addEdge(0, 2);
+    g.addEdge(2, 3);
+    g.addEdge(3, 0);
+
+    cout << g.isCycle() << endl;  // should print 1 (true)
+    return 0;
+}
+
